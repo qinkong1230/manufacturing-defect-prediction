@@ -1,0 +1,17 @@
+,0
+DefectRate,0.22107613
+MaintenanceHours,0.19484062
+QualityScore,0.16543692
+ProductionVolume,0.124779195
+AdditiveMaterialCost,0.032656346
+EnergyEfficiency,0.029261624
+DeliveryDelay,0.027429288
+SupplierQuality,0.025550803
+DowntimePercentage,0.024293477
+WorkerProductivity,0.023967061
+ProductionCost,0.02381598
+StockoutRate,0.022768067
+EnergyConsumption,0.022637453
+InventoryTurnover,0.021914637
+AdditiveProcessTime,0.021904634
+SafetyIncidents,0.017667742
