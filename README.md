@@ -1,92 +1,99 @@
-# 基于机器学习的制造质检缺陷风险预测小系统
+**English** | [中文](README_CN.md)
 
-个人项目：基于制造业质检数据做缺陷风险二分类预测，并提供 FastAPI 预测接口、SQLite 预测历史与 Streamlit 前端。
+# Machine Learning-Based Manufacturing Quality Defect Risk Prediction System
 
-## 项目背景
+Personal project: binary defect risk prediction on manufacturing quality inspection data, with a FastAPI prediction API, SQLite prediction history, and a Streamlit frontend.
 
-使用公开制造业缺陷数据集（3240 行 × 17 列），目标变量为 `DefectStatus`（0=低缺陷风险，1=高缺陷风险）。正类约 84%，存在明显类别不平衡，因此主要按 ROC-AUC 选择模型。
+## Background
 
-## 方法
+Uses a public manufacturing defects dataset (3,240 rows × 17 columns) with target variable `DefectStatus` (0 = low defect risk, 1 = high defect risk). The positive class accounts for about 84%, showing clear class imbalance, so model selection is mainly based on ROC-AUC.
 
-- 数据清洗：去重、缺失值中位数填充
-- 预处理：Pipeline 封装 `SimpleImputer`、`StandardScaler` 与分类器
-- 模型对比：LogisticRegression、RandomForest、XGBoost
-- 评估指标：Accuracy、F1、ROC-AUC、混淆矩阵、ROC 曲线、特征重要性
-- 稳定性验证：5 折交叉验证
-- 消融实验：去掉 `DefectRate`、`QualityScore` 后重新训练 XGBoost
+## Method
 
-## 主要结果
+- Data cleaning: deduplication and median imputation for missing values
+- Preprocessing: Pipeline wrapping `SimpleImputer`, `StandardScaler`, and classifier
+- Model comparison: LogisticRegression, RandomForest, XGBoost
+- Evaluation metrics: Accuracy, F1, ROC-AUC, confusion matrix, ROC curve, feature importance
+- Stability check: 5-fold cross-validation
+- Ablation study: retrain XGBoost after removing `DefectRate` and `QualityScore`
 
-| 模型                 | Accuracy |   F1   |   AUC  |
-| :----------------- | :------: | :----: | :----: |
-| XGBoost            |  0.9506  | 0.9713 | 0.8483 |
-| RandomForest       |  0.9506  | 0.9713 | 0.8318 |
-| LogisticRegression |  0.7377  | 0.8258 | 0.7928 |
+## Main Results
 
-- 按 AUC 选择 XGBoost
-- 5 折交叉验证 AUC 均值 0.8882，标准差 0.1796
-- 消融实验（去掉 DefectRate、QualityScore）：Accuracy 0.8102，F1 0.8939，AUC 0.7497
-- 特征重要性前列：DefectRate、MaintenanceHours、QualityScore、ProductionVolume
+| Model | Accuracy | F1 | AUC |
+| :--- | :---: | :---: | :---: |
+| XGBoost | 0.9506 | 0.9713 | 0.8483 |
+| RandomForest | 0.9506 | 0.9713 | 0.8318 |
+| LogisticRegression | 0.7377 | 0.8258 | 0.7928 |
 
-## 项目结构
+- Selected XGBoost based on AUC
+- 5-fold cross-validation AUC: mean 0.8882, std 0.1796
+- Ablation study (without DefectRate and QualityScore): Accuracy 0.8102, F1 0.8939, AUC 0.7497
+- Top features by importance: DefectRate, MaintenanceHours, QualityScore, ProductionVolume
+
+![ROC Curve](results/roc_curve.png)
+![Confusion Matrix](results/confusion_matrix.png)
+![Feature Importance](results/feature_importance.png)
+
+## Project Structure
 
 ```text
 .
 ├── data/
 │   └── data.csv
-├── results/                     # 运行生成的图表、对比表与模型
+├── results/                     # Generated plots, comparison tables, and model
 ├── train.py
 ├── app_api.py
 ├── streamlit_app.py
 ├── requirements.txt
-└── README.md
+├── README.md
+└── README_CN.md
 ```
 
-## 模块说明
+## Modules
 
-- `train.py`：训练、模型对比、交叉验证、消融实验与图表输出
-- `app_api.py`：FastAPI 提供 `/health`、`/predict`、`/history`
-- `streamlit_app.py`：中文预测前端，调用 API 并展示最近预测记录
-- `results/defect_model.pkl`：训练后保存的最优模型文件
-- `results/predictions.db`：API 启动后自动生成的 SQLite 预测历史库
+- `train.py`: model training, comparison, cross-validation, ablation study, and plot output
+- `app_api.py`: FastAPI providing `/health`, `/predict`, and `/history`
+- `streamlit_app.py`: Chinese prediction frontend that calls the API and displays recent prediction records
+- `results/defect_model.pkl`: saved best model file after training
+- `results/predictions.db`: SQLite prediction history database created automatically after starting the API
 
-## 运行方式
+## Usage
 
-安装依赖：
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-训练模型并生成图表：
+Train the model and generate plots:
 
 ```bash
 python train.py
 ```
 
-启动 API：
+Start the API:
 
 ```bash
 uvicorn app_api:app --reload --port 8000
 ```
 
-另开一个命令行启动前端：
+Open another terminal and start the frontend:
 
 ```bash
 streamlit run streamlit_app.py
 ```
 
-浏览器打开 <http://localhost:8501>。
+Open <http://localhost:8501> in your browser.
 
-## 数据来源
+## Data Source
 
-data.csv 来源于 Kaggle 公开数据集 Predicting Manufacturing Defects Dataset（作者：Rabie El Kharoua，许可协议：CC BY 4.0），仅用于教育演示与算法验证。
+data.csv is sourced from the public Kaggle dataset *Predicting Manufacturing Defects Dataset* (Author: Rabie El Kharoua, License: CC BY 4.0), used only for educational demonstration and algorithm verification.
 
-原始链接：<https://www.kaggle.com/datasets/rabieelkharoua/predicting-manufacturing-defects-dataset>
+Original link: <https://www.kaggle.com/datasets/rabieelkharoua/predicting-manufacturing-defects-dataset>
 
-## 已知局限
+## Known Limitations
 
-- 类别不平衡，模型偏向高风险类，负类误报偏多
-- DefectRate、QualityScore 与标签强相关，存在潜在数据泄露风险，已通过消融实验验证
-- 数据为千条级公开仿真数据，泛化能力需要跨批次验证
-- 5 折交叉验证 AUC 均值较高但标准差偏大，稳定性有限
+- Due to class imbalance, the model leans toward the high-risk class, with more false positives on the negative class.
+- DefectRate and QualityScore are strongly correlated with the label, posing a potential data-leakage risk, which has been verified through the ablation study.
+- The dataset is a ~3k-row public simulated dataset; generalization requires cross-batch validation.
+- The 5-fold cross-validation mean AUC is high, but the standard deviation is relatively large, so stability is limited.
